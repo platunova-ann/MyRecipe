@@ -6,7 +6,9 @@ plugins {
 android {
     namespace = "com.example.myrecipe"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -44,6 +46,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.ui.graphics)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -52,4 +55,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation("org.json:json:20231013")
+    implementation(libs.slf4j.api)
+    runtimeOnly(libs.logback.android)
+    implementation(libs.androidx.compose.material.icons.core)
+    implementation("androidx.navigation:navigation-compose:2.9.5")
 }
