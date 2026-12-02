@@ -1,6 +1,5 @@
 package com.example.myrecipe
 
-import android.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.ui.tooling.preview.Preview
@@ -23,74 +21,133 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.SwipeToDismissBoxValue
 
+//import androidx.compose.ui.graphics.RectangleShape
+//import androidx.compose.ui.graphics.Shape
+//import androidx.compose.foundation.shape.RoundedCornerShape
+
+
+//0xFF
 
 @Composable
 fun RecipeListScreen(
     recipes: List<Recipe>,
     onRecipeClick: (String) -> Unit,
     onAddClick: () -> Unit,
-    onDeleteClick: (String) -> Unit
+    onDeleteClick: (String) -> Unit,
+    initialSwipeValue: SwipeToDismissBoxValue = SwipeToDismissBoxValue.Settled
 ) {
     var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
-    Column {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(color = Color(0xFFF5EFC6))
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(21.dp)) {
 
-        Button(
-            onClick = onAddClick
-        ) {
-            Text("+")
-        }
+            Button(
+                onClick = onAddClick,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF4D0E12),
+                    contentColor = Color(0xFFF5EFC6)
+                ),
+                modifier = Modifier
+                    .padding(top = 54.dp, start = 24.dp, end = 24.dp)
+            ) {
+                Text("+")
+            }
 
-        LazyColumn {
-            items(
-                items = recipes,
-                key = { recipe -> recipe.uid }
-            ) { recipe ->
-                val swipeState = rememberSwipeToDismissBoxState()
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(
+                    items = recipes,
+                    key = { recipe -> recipe.uid }
+                ) { recipe ->
+                    val swipeState =
+                        rememberSwipeToDismissBoxState(initialValue = initialSwipeValue)
 
-                SwipeToDismissBox(
-                    state = swipeState,
-                    enableDismissFromStartToEnd = false,
-                    backgroundContent = {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.CenterEnd
-                        ) {
-                            Button(onClick = { pendingDeleteId = recipe.uid }) {
-                                Text("Удалить")
+                    SwipeToDismissBox(
+                        modifier = Modifier
+                            .padding(start = 24.dp, end = 24.dp)
+                            .border(
+                                width = 1.dp,
+                                color = Color(0xFF4A2E27),
+                                shape = RoundedCornerShape(15.dp)
+                            )
+                            .background(
+                                color = Color(0xFFA5BCD6),
+                                shape = RoundedCornerShape(15.dp)
+                            ),
+                        state = swipeState,
+                        enableDismissFromStartToEnd = false,
+                        backgroundContent = {
+                            Box(
+                                contentAlignment = Alignment.CenterEnd,
+                                modifier = Modifier
+                                    .background(
+                                        color = Color(0xFFA5BCD6),
+                                        shape = RoundedCornerShape(50.dp)
+                                    )
+                            ) {
+                                Button(
+                                    onClick = { pendingDeleteId = recipe.uid },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color(0xFF4D0E12),
+                                        contentColor = Color(0xFFF5EFC6),
+
+
+                                        ), modifier = Modifier
+//                                        .size(width = 98.dp, height = 38.dp)
+                                        .padding(top= 5.dp,start = 234.dp)
+
+                                ) {
+                                    Text("Удалить")
+                                }
+
                             }
 
                         }
-
-                    }
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surface)
-                            .clickable { onRecipeClick(recipe.uid) }
-                            .padding(16.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(342.dp, 58.dp)
+                                .fillMaxWidth()
+                                .background(color = Color(0xFFF5EFC6))
+                                .border(
+                                    width = 1.dp,
+                                    color = Color(0xFF4A2E27),
+                                    shape = RoundedCornerShape(15.dp)
+                                )
+                                .clickable { onRecipeClick(recipe.uid) }
+                                .padding(16.dp)
 
                         ) {
-                        Text(
-                            text = recipe.name,
-                            modifier = Modifier.alpha(if (recipe.isTried) 0.5f else 1f)
-                        )
+                            Text(
+                                text = recipe.name,
+                                modifier = Modifier.alpha(if (recipe.isTried) 0.5f else 1f)
+                            )
+                        }
+
+
                     }
 
 
                 }
 
-
             }
-
         }
     }
     pendingDeleteId?.let { recipeId ->
@@ -107,9 +164,18 @@ fun RecipeListScreen(
                     Text("Удалить")
                 }
             },
-            dismissButton = {TextButton(onClick = {pendingDeleteId = null}) {
-                Text("Отмена")
-            }}
+            dismissButton = {
+                TextButton(
+                    onClick = { pendingDeleteId = null },
+                    colors = ButtonDefaults.buttonColors(
+                        contentColor = Color(0xFF4D0E12)
+
+                    )
+                ) {
+                    Text("Отмена")
+                }
+
+            }
         )
     }
 
@@ -126,6 +192,24 @@ fun RecipeListScreenPreview() {
         ),
         onRecipeClick = {},
         onAddClick = {},
-        onDeleteClick = {}
+        onDeleteClick = {},
     )
 }
+
+@Preview
+@Composable
+fun RecipeListDeletePreview() {
+    RecipeListScreen(
+        recipes = listOf(
+            Recipe(name = "Борщ", cookingTimeMin = 60),
+            Recipe(name = "Щи", cookingTimeMin = 50)
+        ),
+        onRecipeClick = {},
+        onAddClick = {},
+        onDeleteClick = {},
+        initialSwipeValue = SwipeToDismissBoxValue.EndToStart
+//        initialSwipeValue: SwipeToDismissBoxValue = SwipeToDismissBoxValue.Settled
+    )
+}
+
+

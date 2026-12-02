@@ -1,5 +1,6 @@
 package com.example.myrecipe
 
+import android.R
 import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.Text
@@ -29,10 +30,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.onSizeChanged
 import android.util.Log
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.drawscope.Stroke
-
-
 
 
 @Composable
@@ -42,17 +42,24 @@ fun ColorPicker(
     onDismiss: () -> Unit,
 
 
-) {
+    ) {
     var pickedColorArgb by rememberSaveable { mutableStateOf(colorSelected) }
     val pickedColor = Color(pickedColorArgb)
-    Column {
+    Column(modifier = Modifier.background(
+        color = Color(0xFFF5EFC6)
+    )) {
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+
             Box(
                 modifier = Modifier
                     .size(50.dp)
                     .background(color = pickedColor, shape = RoundedCornerShape(12.dp))
                     .border(width = 2.dp, color = Color.Black, shape = RoundedCornerShape(12.dp))
+
             )
 
             Text("выберите цвет", modifier = Modifier.padding(start = 20.dp))
@@ -65,13 +72,19 @@ fun ColorPicker(
             pickedColor = pickedColor
         )
 
-        Button(onClick = {
-            onColorSelected(pickedColorArgb)
-            onDismiss()
-            onColorSelected(pickedColorArgb)
+        Button(
+            onClick = {
+                onColorSelected(pickedColorArgb)
+                onDismiss()
+                onColorSelected(pickedColorArgb)
 
 
-        }) {
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF4D0E12),
+                contentColor = Color(0xFFF5EFC6),
+            )
+        ) {
             Text("Выбрать")
         }
     }
@@ -121,15 +134,17 @@ fun ColorPalette(
             )
         )
         drawRect(brush = Brush.verticalGradient(colors = listOf(Color.Transparent, Color.Black)))
-        drawCircle(color = Color.Black,
+        drawCircle(
+            color = Color.Black,
             radius = 27f,
-            center = fingerPosition)
+            center = fingerPosition
+        )
         drawCircle(
             color = pickedColor,
             radius = 25f,
             center = fingerPosition,
 
-        )
+            )
 
     }
 
@@ -152,6 +167,7 @@ fun ColorPickerPreview() {
 fun ColorPalettePreview() {
     ColorPalette(
         onColorPicked = {},
-        pickedColor = Color.Black)
+        pickedColor = Color.Black
+    )
 
 }
