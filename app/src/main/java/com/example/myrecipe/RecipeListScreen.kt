@@ -33,13 +33,46 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.SwipeToDismissBoxValue
-
-//import androidx.compose.ui.graphics.RectangleShape
-//import androidx.compose.ui.graphics.Shape
-//import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.compositeOver
 
 
 //0xFF
+
+//RecipeListScreen
+//вход: recipes: List<Recipe> и initialSwipeValue, который задаёт начальное положение свайпа
+//выход: onAddClick(), onRecipeClick(uid), onDeleteClick(uid)
+//Compose Material 3, модель Recipe. Внутри экрана хранится pendingDeleteId
+
+//Кнопка +
+//вход Обработчик onAddClick
+//выход
+//
+
+//Список
+//вход Коллекция recipes
+//выход События отдельных строк передаются через их обработчики
+//через их обработчики	LazyColumn, Recipe.uid как ключ строки
+
+// Строка рецепта
+//вход 	Один Recipe. Для отображения используются name и isTried
+//выход onRecipeClick(recipe.uid) при нажатии на строку
+//Модель Recipe, Compose
+
+//	Диалог подтверждения
+//вход pendingDeleteId. При null диалог скрыт, при наличии ID — открыт
+//выход Подтверждение вызывает onDeleteClick(uid) и очищает pendingDeleteId. Отмена и закрытие очищают pendingDeleteId
+// AlertDialog из Material 3 и доступ к pendingDeleteId
+
+//Область свайпа с кнопкой «Удалить»
+//вход uid рецепта и положение свайпа
+//выход Нажатие «Удалить» внутри экрана выбирает рецепт для подтверждения. Сейчас это записывается напрямую в pendingDeleteId
+//SwipeToDismissBox, состояние свайпа и доступ к pendingDeleteId
+
+
+//
+//вход
+//выход
+//
 
 @Composable
 fun RecipeListScreen(
@@ -50,6 +83,8 @@ fun RecipeListScreen(
     initialSwipeValue: SwipeToDismissBoxValue = SwipeToDismissBoxValue.Settled
 ) {
     var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
+    val blue = Color(0xFFA5BCD6)
+    val beige = Color(0xFFF5EFC6)
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -65,6 +100,7 @@ fun RecipeListScreen(
                 ),
                 modifier = Modifier
                     .padding(top = 54.dp, start = 24.dp, end = 24.dp)
+                    .size(width = 52.dp, height = 44.dp)
             ) {
                 Text("+")
             }
@@ -82,11 +118,6 @@ fun RecipeListScreen(
                     SwipeToDismissBox(
                         modifier = Modifier
                             .padding(start = 24.dp, end = 24.dp)
-                            .border(
-                                width = 1.dp,
-                                color = Color(0xFF4A2E27),
-                                shape = RoundedCornerShape(15.dp)
-                            )
                             .background(
                                 color = Color(0xFFA5BCD6),
                                 shape = RoundedCornerShape(15.dp)
@@ -97,9 +128,10 @@ fun RecipeListScreen(
                             Box(
                                 contentAlignment = Alignment.CenterEnd,
                                 modifier = Modifier
+                                    .fillMaxWidth()
                                     .background(
                                         color = Color(0xFFA5BCD6),
-                                        shape = RoundedCornerShape(50.dp)
+                                        shape = RoundedCornerShape(15.dp)
                                     )
                             ) {
                                 Button(
@@ -111,7 +143,7 @@ fun RecipeListScreen(
 
                                         ), modifier = Modifier
 //                                        .size(width = 98.dp, height = 38.dp)
-                                        .padding(top= 5.dp,start = 234.dp)
+                                        .padding(top = 10.dp, bottom = 10.dp, end = 10.dp)
 
                                 ) {
                                     Text("Удалить")
@@ -125,12 +157,15 @@ fun RecipeListScreen(
                             modifier = Modifier
                                 .size(342.dp, 58.dp)
                                 .fillMaxWidth()
-                                .background(color = Color(0xFFF5EFC6))
-                                .border(
-                                    width = 1.dp,
-                                    color = Color(0xFF4A2E27),
+                                .background(
+                                    color = blue.copy(alpha = 0.34f).compositeOver(beige),
                                     shape = RoundedCornerShape(15.dp)
                                 )
+//                                .border(
+//                                    width = 1.dp,
+//                                    color = Color(0xFF4A2E27),
+//                                    shape = RoundedCornerShape(15.dp)
+//                                )
                                 .clickable { onRecipeClick(recipe.uid) }
                                 .padding(16.dp)
 
@@ -160,7 +195,8 @@ fun RecipeListScreen(
                 TextButton(onClick = {
                     onDeleteClick(recipeId)
                     pendingDeleteId = null
-                }) {
+                })
+                {
                     Text("Удалить")
                 }
             },
@@ -197,6 +233,7 @@ fun RecipeListScreenPreview() {
 }
 
 @Preview
+@Preview(name = "Узкий экран", widthDp = 320)
 @Composable
 fun RecipeListDeletePreview() {
     RecipeListScreen(
@@ -211,5 +248,6 @@ fun RecipeListDeletePreview() {
 //        initialSwipeValue: SwipeToDismissBoxValue = SwipeToDismissBoxValue.Settled
     )
 }
+
 
 

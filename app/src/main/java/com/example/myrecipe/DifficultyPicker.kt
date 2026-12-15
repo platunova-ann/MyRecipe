@@ -1,5 +1,6 @@
 package com.example.myrecipe
 
+import android.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.FilterChip
@@ -21,11 +22,13 @@ fun DifficultyPicker(
             FilterChip(
                 selected = option == selected,
                 onClick = { onSelect(option) },
-                label = { Text(option.name) },
+                label = { Text(option.name, color = Color(0xFF231815)) }
+
 //                modifier = Modifier
 //                    .background(color = Color(0xFFF5EFC6))
 
             )
+
         }
     }
 }

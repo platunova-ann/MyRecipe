@@ -58,14 +58,16 @@ fun DatePickerField(
 
         )
         {
-            Text("Выбрать дату ", fontSize = 13.sp)
+            Text("Выбрать дату ", fontSize = 13.sp, color = Color(0xFF231815))
         }
         Text(
             text = if (date == null) "Дата не выбрана" else date.format(
                 DateTimeFormatter.ofPattern(
-                    "dd.MM.yyyy"
-                )
-            ) //Формат типа 2026-10-15T14:30
+                    "dd.MM.yyyy"//Формат типа 2026-10-15T14:30
+                ),
+
+            ), color = Color(0xFF4A2E27),
+            fontSize = 13.sp
 
         )
         if (isDialogOpen) {
