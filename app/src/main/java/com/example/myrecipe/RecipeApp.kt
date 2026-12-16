@@ -10,7 +10,6 @@ import androidx.compose.runtime.mutableStateListOf
 import com.example.myrecipe.model.Recipe
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import android.graphics.Color
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -19,8 +18,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -82,7 +89,7 @@ fun RecipeApp() {
                     backStackEntry.savedStateHandle.set<Int?>("pickedColor", null)
                 },
                 initialRecipe = initialRecipe,
-                onOpenColorPicker = { navController.navigate("colorPicker") },
+                onOpenColorPicker = { color -> navController.navigate("colorPicker/$color") },
                 onSave = { recipe ->
                     val index = recipes.indexOfFirst { it.uid == recipe.uid }
 
@@ -111,14 +118,15 @@ fun RecipeApp() {
 //        usePlatformDefaultWidth = false позволяет окну занять всю доступную ширину, чтобы мы могли обработать нажатие в области вокруг палитры
 
         dialog(
-            route = "colorPicker",
+            route = "colorPicker/{color}",
+            arguments = listOf(navArgument("color") { type = NavType.IntType }),
             dialogProperties = DialogProperties
                 (
                 dismissOnBackPress = false,
                 dismissOnClickOutside = false,
                 usePlatformDefaultWidth = false
             )
-        ) {
+        ) { entry ->
             val panelVisuals = remember {
                 MutableTransitionState(false).apply {
                     targetState = true
@@ -147,14 +155,29 @@ fun RecipeApp() {
                 )
 
 
+                val enterDurationMs = 600
                 AnimatedVisibility(
                     visibleState = panelVisuals,
-                    enter = slideInVertically(initialOffsetY = { height -> height }),
-                    exit = slideOutVertically(targetOffsetY = { height -> height })
+                    enter = fadeIn(tween(enterDurationMs)) +
+                        scaleIn(tween(enterDurationMs), initialScale = 0.88f),
+                    exit = fadeOut(tween(180)) + scaleOut(tween(180), targetScale = 0.88f)
                 ) {
-                    Surface(shape = MaterialTheme.shapes.large) {
+                    val dimming by transition.animateFloat(
+                        transitionSpec = {
+                            tween(if (targetState == EnterExitState.Visible) enterDurationMs else 180)
+                        },
+                        label = "Palette dimming"
+                    ) { state ->
+                        if (state == EnterExitState.Visible) 0f else 0.55f
+                    }
+                    Surface(
+                        modifier = Modifier.clip(MaterialTheme.shapes.large).drawWithContent {
+                            drawContent()
+                            if (dimming > 0f) drawRect(Color.Black, alpha = dimming)
+                        }
+                    ) {
                         ColorPicker(
-                            colorSelected = Color.WHITE,
+                            colorSelected = requireNotNull(entry.arguments).getInt("color"),
                             onColorSelected = { newColor ->
                                 navController.previousBackStackEntry
                                     ?.savedStateHandle

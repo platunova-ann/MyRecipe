@@ -35,7 +35,7 @@ import androidx.compose.ui.graphics.Color as ComposeColor
 fun RecipeEditScreen(
     initialRecipe: Recipe? = null,
     onSave: (Recipe) -> Unit = {},
-    onOpenColorPicker: () -> Unit = {},
+    onOpenColorPicker: (Int) -> Unit = {},
     pickedColor: Int? = null,
     onPickedColorConsumed: () -> Unit = {},
 
@@ -56,12 +56,6 @@ fun RecipeEditScreen(
             lastCustomColor = pickedColor
             onPickedColorConsumed()
 
-        }
-    }
-    LaunchedEffect(pickedColor) {
-        if (pickedColor != null) {
-            color = pickedColor
-            onPickedColorConsumed()
         }
     }
     var difficulty by rememberSaveable {
@@ -106,7 +100,7 @@ fun RecipeEditScreen(
                 lastCustomColor = lastCustomColor,
                 selectedColor = color,
                 onColorSelect = { color = it },
-                onOpenColorPicker = onOpenColorPicker
+                onOpenColorPicker = { onOpenColorPicker(color) }
             )
             DifficultyPicker(selected = difficulty, onSelect = { difficulty = it })
             Button(
