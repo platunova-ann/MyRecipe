@@ -1,106 +1,80 @@
 package com.example.myrecipe
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.runtime.Composable
 import android.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color as ComposeColor
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Create
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-//import androidx.compose.ui.window.Dialog
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 
+internal val recipeColorPresets = listOf(Color.WHITE, Color.RED, Color.GREEN, Color.YELLOW)
+
+private val rainbow = Brush.linearGradient(
+    listOf(
+        ComposeColor.Red, ComposeColor.Yellow, ComposeColor.Green,
+        ComposeColor.Cyan, ComposeColor.Blue, ComposeColor.Magenta
+    )
+)
 
 @Composable
 fun ColorPickerRow(
-    selectedColor: Int,
-    onColorSelect: (Int) -> Unit,
-    onOpenColorPicker: () -> Unit,
-    lastCustomColor : Int? = null
-
+    selectedPreset: Int?,
+    lastCustomColor: Int?,
+    onPresetSelect: (Int) -> Unit,
+    onCustomSelect: () -> Unit,
+    onOpenColorPicker: () -> Unit
 ) {
-
-    val colors = listOf(
-        Color.WHITE,
-        Color.RED,
-        Color.GREEN,
-        Color.YELLOW
-    )
-
-    val extraBoxColor = lastCustomColor ?: Color.GRAY
+    val square = Modifier.size(48.dp).border(2.dp, ComposeColor.Black)
     Row {
-        colors.forEach { color ->
+        recipeColorPresets.forEach { color ->
             Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(ComposeColor(color))
-                    .border(2.dp, ComposeColor(Color.BLACK))
-                    .clickable { onColorSelect(color) }
+                modifier = square.background(ComposeColor(color)).clickable { onPresetSelect(color) },
+                contentAlignment = Alignment.Center
             ) {
-                if (color == selectedColor) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = null
-                    )
+                if (color == selectedPreset) {
+                    Icon(Icons.Default.Check, contentDescription = "Выбранный цвет", tint = ComposeColor.Black)
                 }
             }
         }
 
-        // Дополнительный квадратик — для кастомного цвета
+        val custom = lastCustomColor?.let { ComposeColor(it) }
+        val swatch = if (custom == null) square.background(rainbow) else square.background(custom)
         Box(
-            modifier = Modifier
-                .size(48.dp)
-                .background(ComposeColor(extraBoxColor))
-                .border(2.dp, ComposeColor(Color.BLACK))
-                .combinedClickable(
-                    onClick = {
-                        lastCustomColor?.let { color ->
-                            onColorSelect(color)
-                        }
-                    },
-                    onLongClick = onOpenColorPicker
-                )
+            modifier = swatch.combinedClickable(
+                onClick = if (custom == null) onOpenColorPicker else onCustomSelect,
+                onLongClick = onOpenColorPicker,
+                onLongClickLabel = "Открыть палитру"
+            ),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Default.Create,
-                contentDescription = null
-            )
+            if (custom != null) {
+                val selected = selectedPreset == null
+                Icon(
+                    imageVector = if (selected) Icons.Default.Check else Icons.Default.Create,
+                    contentDescription = if (selected) "Выбранный цвет" else "Свой цвет",
+                    tint = if (custom.luminance() > 0.18f) ComposeColor.Black else ComposeColor.White
+                )
+            }
         }
     }
-
-//    if (isDialogOpen) {
-//        Dialog(onDismissRequest = { isDialogOpen = false }) {
-//            ColorPicker(
-//                colorSelected = selectedColor,
-//                onColorSelected = { newColor ->
-//                    lastCustomColor = newColor
-//                    onColorSelect(newColor)
-//                },
-//                onDismiss = { isDialogOpen = false }
-//            )
-//        }
-//    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun ColorPickerRowPreview() {
-    ColorPickerRow(
-        selectedColor = Color.RED,
-        onColorSelect = {},
-        onOpenColorPicker = {}
-    )
+    ColorPickerRow(Color.RED, null, {}, {}, {})
 }

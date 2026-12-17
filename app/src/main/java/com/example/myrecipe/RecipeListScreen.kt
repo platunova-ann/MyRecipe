@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -128,7 +129,7 @@ fun RecipeListScreen(
                             Box(
                                 contentAlignment = Alignment.CenterEnd,
                                 modifier = Modifier
-                                    .fillMaxWidth()
+                                    .fillMaxSize()
                                     .background(
                                         color = Color(0xFFA5BCD6),
                                         shape = RoundedCornerShape(15.dp)
@@ -142,8 +143,11 @@ fun RecipeListScreen(
 
 
                                         ), modifier = Modifier
-//                                        .size(width = 98.dp, height = 38.dp)
-                                        .padding(top = 10.dp, bottom = 10.dp, end = 10.dp)
+                                        .padding(
+                                            top = 10.dp,
+                                            bottom = 10.dp,
+                                            end = 10.dp
+                                        )
 
                                 ) {
                                     Text("Удалить")
@@ -155,17 +159,12 @@ fun RecipeListScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(342.dp, 58.dp)
                                 .fillMaxWidth()
+                                .heightIn(min = 58.dp)
                                 .background(
                                     color = blue.copy(alpha = 0.34f).compositeOver(beige),
                                     shape = RoundedCornerShape(15.dp)
                                 )
-//                                .border(
-//                                    width = 1.dp,
-//                                    color = Color(0xFF4A2E27),
-//                                    shape = RoundedCornerShape(15.dp)
-//                                )
                                 .clickable { onRecipeClick(recipe.uid) }
                                 .padding(16.dp)
 

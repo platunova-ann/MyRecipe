@@ -5,26 +5,27 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.myrecipe.ui.theme.MyRecipeTheme
+import androidx.activity.viewModels
 
 class MainActivity : ComponentActivity() {
+    private val viewModel by viewModels<RecipeViewModel>()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-//        AppState.leakedActivity = this // усл.2 - ссылка на текущий оьъект
-//        Thread.sleep(5000)
+
         setContent {
             MyRecipeTheme {
-                RecipeApp()
+                RecipeApp(
+                   recipes = viewModel.recipes,
+                    onSaveRecipe = viewModel::saveRecipe,
+                    onDeleteRecipe = viewModel::deleteRecipe
+                )
 
             }
         }
 
     }
 
-//    override fun onDestroy() {
-//        super.onDestroy()
-//        AppState.leakedActivity = null
-//    }
 }
 

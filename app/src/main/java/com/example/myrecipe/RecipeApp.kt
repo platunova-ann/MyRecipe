@@ -6,7 +6,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateListOf
 import com.example.myrecipe.model.Recipe
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -39,9 +38,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 
 
 @Composable
-fun RecipeApp() {
+fun RecipeApp(
+    recipes: List<Recipe>,
+    onSaveRecipe: (Recipe) -> Unit,
+    onDeleteRecipe: (String) -> Unit
+) {
     val navController = rememberNavController()
-    val recipes = remember { mutableStateListOf<Recipe>() }
     NavHost(
         navController = navController,
         startDestination = "recipes"
@@ -60,9 +62,9 @@ fun RecipeApp() {
                         launchSingleTop = true
                     }
                 },
-                onDeleteClick = { recipeId ->
-                    recipes.removeAll { it.uid == recipeId }
-                }
+
+                onDeleteClick = onDeleteRecipe
+
 
             )
         }
@@ -90,16 +92,12 @@ fun RecipeApp() {
                 },
                 initialRecipe = initialRecipe,
                 onOpenColorPicker = { color -> navController.navigate("colorPicker/$color") },
+
+
                 onSave = { recipe ->
-                    val index = recipes.indexOfFirst { it.uid == recipe.uid }
-
-
-                    if (index == -1) {
-                        recipes.add(recipe)
-                    } else {
-                        recipes[index] = recipe
-                    }
+                    onSaveRecipe(recipe)
                     navController.popBackStack()
+
                 }
             )
 
@@ -159,7 +157,7 @@ fun RecipeApp() {
                 AnimatedVisibility(
                     visibleState = panelVisuals,
                     enter = fadeIn(tween(enterDurationMs)) +
-                        scaleIn(tween(enterDurationMs), initialScale = 0.88f),
+                            scaleIn(tween(enterDurationMs), initialScale = 0.88f),
                     exit = fadeOut(tween(180)) + scaleOut(tween(180), targetScale = 0.88f)
                 ) {
                     val dimming by transition.animateFloat(
@@ -171,10 +169,12 @@ fun RecipeApp() {
                         if (state == EnterExitState.Visible) 0f else 0.55f
                     }
                     Surface(
-                        modifier = Modifier.clip(MaterialTheme.shapes.large).drawWithContent {
-                            drawContent()
-                            if (dimming > 0f) drawRect(Color.Black, alpha = dimming)
-                        }
+                        modifier = Modifier
+                            .clip(MaterialTheme.shapes.large)
+                            .drawWithContent {
+                                drawContent()
+                                if (dimming > 0f) drawRect(Color.Black, alpha = dimming)
+                            }
                     ) {
                         ColorPicker(
                             colorSelected = requireNotNull(entry.arguments).getInt("color"),
@@ -201,7 +201,9 @@ fun RecipeApp() {
 fun RecipeAppPreview(
 ) {
     RecipeApp(
-
+        recipes = emptyList(),
+        onSaveRecipe = {},
+        onDeleteRecipe = {}
 
     )
 
